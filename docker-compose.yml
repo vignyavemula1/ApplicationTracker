@@ -1,0 +1,27 @@
+# Run the production setup on your own computer:  docker compose up --build
+# Then open http://localhost:8090
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: tracker
+      POSTGRES_PASSWORD: tracker
+      POSTGRES_DB: tracker
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tracker"]
+      interval: 3s
+      retries: 20
+  app:
+    build: .
+    ports:
+      - "8090:8080"
+    environment:
+      DATABASE_URL: postgresql://tracker:tracker@db:5432/tracker
+      JWT_SECRET: local-compose-secret
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  dbdata:
